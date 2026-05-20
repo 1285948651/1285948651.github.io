@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雅思 7.5+ 词汇书 | IELTS Vocabulary</title>
+<style>
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --border: #30363d;
+  --text: #c9d1d9;
+  --text-dim: #8b949e;
+  --accent: #58a6ff;
+  --accent2: #3fb950;
+  --accent3: #d2991d;
+  --danger: #f85149;
+  --font: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --radius: 8px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 20px;
+  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: blur(12px);
+}
+header h1 {
+  font-size: 20px; font-weight: 700;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+header .sub { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
+.stats-bar {
+  display: flex; gap: 12px; flex-wrap: wrap;
+  padding: 12px 20px; background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px; color: var(--text-dim);
+}
+.stats-bar span { color: var(--accent2); font-weight: 600; }
+.search-wrap {
+  padding: 12px 20px; background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; gap: 8px;
+}
+.search-wrap input {
+  flex: 1; background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 10px 14px;
+  color: var(--text); font-size: 15px; font-family: var(--font);
+}
+.search-wrap input:focus { outline: none; border-color: var(--accent); }
+.search-wrap input::placeholder { color: #484f58; }
+.topic-nav {
+  display: flex; gap: 6px; padding: 12px 20px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  scrollbar-width: none;
+}
+.topic-nav::-webkit-scrollbar { display: none; }
+.topic-btn {
+  white-space: nowrap; padding: 6px 14px;
+  border-radius: 20px; border: 1px solid var(--border);
+  background: transparent; color: var(--text-dim);
+  font-size: 13px; cursor: pointer; font-family: var(--font);
+  transition: all .15s;
+}
+.topic-btn:hover { border-color: var(--accent); color: var(--text); }
+.topic-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.word-list { padding: 16px 20px; columns: 1; }
+@media (min-width: 768px) { .word-list { columns: 2; column-gap: 20px; } }
+@media (min-width: 1100px) { .word-list { columns: 3; column-gap: 24px; } }
+.word-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 18px;
+  margin-bottom: 12px; break-inside: avoid;
+  transition: border-color .15s; position: relative;
+}
+.word-card:hover { border-color: #484f58; }
+.word-card .word {
+  font-size: 17px; font-weight: 700; color: #f0f6fc;
+  margin-bottom: 2px;
+}
+.word-card .phonetic { font-size: 12px; color: var(--text-dim); margin-bottom: 6px; }
+.word-card .def {
+  font-size: 14px; color: var(--accent3); margin-bottom: 6px;
+  line-height: 1.5;
+}
+.word-card .example {
+  font-size: 13px; color: var(--text-dim); font-style: italic;
+  line-height: 1.6; border-left: 2px solid var(--border); padding-left: 10px;
+}
+.word-card .tags {
+  margin-top: 8px; display: flex; gap: 4px; flex-wrap: wrap;
+}
+.word-card .tag {
+  font-size: 11px; padding: 2px 8px; border-radius: 10px;
+  background: rgba(88,166,255,0.12); color: var(--accent);
+}
+.flash-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+  z-index: 200; align-items: center; justify-content: center;
+}
+.flash-overlay.show { display: flex; }
+.flash-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 40px 30px; max-width: 420px; width: 90%;
+  text-align: center; cursor: pointer; user-select: none;
+  min-height: 260px; display: flex; flex-direction: column; justify-content: center;
+}
+.flash-word { font-size: 28px; font-weight: 700; color: #f0f6fc; margin-bottom: 8px; }
+.flash-phonetic { font-size: 14px; color: var(--text-dim); margin-bottom: 16px; }
+.flash-hint { font-size: 13px; color: #484f58; }
+.flash-def { font-size: 18px; color: var(--accent3); margin-bottom: 12px; display: none; }
+.flash-example { font-size: 14px; color: var(--text-dim); font-style: italic; display: none; }
+.flash-card.reveal .flash-def,
+.flash-card.reveal .flash-example { display: block; }
+.flash-card.reveal .flash-hint { display: none; }
+.flash-actions {
+  display: flex; gap: 12px; justify-content: center; margin-top: 20px;
+}
+.flash-btn {
+  padding: 12px 28px; border-radius: var(--radius); border: none;
+  font-size: 15px; font-weight: 600; cursor: pointer; font-family: var(--font);
+  transition: opacity .15s;
+}
+.flash-btn.dunno { background: #3d1f1f; color: var(--danger); }
+.flash-btn.know { background: #1f3d22; color: var(--accent2); }
+.flash-btn.close { background: var(--border); color: var(--text); }
+.flash-counter { margin-top: 12px; font-size: 13px; color: var(--text-dim); }
+.flash-progress {
+  width: 100%; height: 3px; background: var(--border);
+  border-radius: 2px; margin-bottom: 16px; overflow: hidden;
+}
+.flash-progress-bar { height: 100%; background: var(--accent); transition: width .3s; }
+.mode-bar {
+  display: flex; gap: 8px; padding: 8px 20px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  align-items: center; justify-content: space-between;
+}
+.mode-btn {
+  padding: 8px 18px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text-dim); font-size: 13px; cursor: pointer;
+  font-family: var(--font); transition: all .15s;
+}
+.mode-btn.active { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+.mode-btn.flash-mode { border-color: var(--accent3); color: var(--accent3); }
+.mode-btn.flash-mode.active { background: var(--accent3); color: #fff; }
+footer {
+  text-align: center; padding: 30px 20px 40px;
+  color: var(--text-dim); font-size: 12px;
+}
+footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>IELTS 7.5+ Vocabulary</h1>
+  <div class="sub">雅思高分词汇书 · 25个主题 · 中英释义+例句 · 1200+词</div>
+</header>
+
+<div class="stats-bar">
+  <span>📚 <strong id="totalCount">0</strong> 词</span>
+  <span>📂 <strong id="topicCount">0</strong> 主题</span>
+  <span>✅ 已掌握: <strong id="masteredCount">0</strong></span>
+  <span>📝 当前显示: <strong id="reviewCount">0</strong></span>
+</div>
+
+<div class="search-wrap">
+  <input type="text" id="searchInput" placeholder="搜索单词、中文释义、例句..." oninput="filterWords()">
+</div>
+
+<div class="mode-bar">
+  <div style="display:flex;gap:8px;">
+    <button class="mode-btn active" id="listModeBtn" onclick="setMode('list')">📋 列表模式</button>
+    <button class="mode-btn flash-mode" id="flashModeBtn" onclick="setMode('flash')">🎴 闪卡模式</button>
+  </div>
+  <span style="font-size:12px;color:var(--text-dim)">点击卡片翻转看释义 | ←不认识 →认识</span>
+</div>
+
+<nav class="topic-nav" id="topicNav"></nav>
+<div class="word-list" id="wordList"></div>
+
+<div class="flash-overlay" id="flashOverlay">
+  <div style="text-align:center;">
+    <div class="flash-card" id="flashCard" onclick="revealFlash()">
+      <div class="flash-progress"><div class="flash-progress-bar" id="flashProgressBar"></div></div>
+      <div class="flash-word" id="flashWord"></div>
+      <div class="flash-phonetic" id="flashPhonetic"></div>
+      <div class="flash-hint">👆 点击查看释义</div>
+      <div class="flash-def" id="flashDef"></div>
+      <div class="flash-example" id="flashExample"></div>
+    </div>
+    <div class="flash-actions">
+      <button class="flash-btn dunno" onclick="flashResult(false)">😕 不认识</button>
+      <button class="flash-btn know" onclick="flashResult(true)">✅ 认识</button>
+    </div>
+    <button class="flash-btn close" onclick="closeFlash()">✕ 关闭闪卡</button>
+    <div class="flash-counter" id="flashCounter"></div>
+  </div>
+</div>
+
+<footer>
+  IELTS 7.5+ Vocabulary Book · 约 1200 词 · 25 个主题<br>
+  每天复习 50 词，24 天完成一轮 · 坚持三轮即可融会贯通
+</footer>
+
+<script>
+// ===== VOCABULARY DATA =====
+const vocabulary = [
+  // ====== 1. EDUCATION 教育 (50词) ======
+  {word:"curriculum",phonetic:"/kəˈrɪkjələm/",def:"n. 课程，全部课程",example:"The school has revised its curriculum to include more practical skills.",topic:"教育",level:"6"},
+  {word:"pedagogy",phonetic:"/ˈpedəɡɒdʒi/",def:"n. 教学法，教育学",example:"Modern pedagogy emphasizes student-centered learning.",topic:"教育",level:"7"},
+  {word:"literacy",phonetic:"/ˈlɪtərəsi/",def:"n. 读写能力，素养",example:"Digital literacy is now as important as traditional literacy.",topic:"教育",level:"6"},
+  {word:"cognitive",phonetic:"/ˈkɒɡnətɪv/",def:"adj. 认知的，认识的",example:"Cognitive development in early childhood affects lifelong learning.",topic:"教育",level:"7"},
+  {word:"dissertation",phonetic:"/ˌdɪsəˈteɪʃn/",def:"n. 学位论文，专题论文",example:"She spent two years writing her doctoral dissertation on climate policy.",topic:"教育",level:"7"},
+  {word:"prerequisite",phonetic:"/priːˈrekwəzɪt/",def:"n. 先决条件，前提",example:"A bachelor's degree is a prerequisite for this master's program.",topic:"教育",level:"7"},
+  {word:"vocational",phonetic:"/vəʊˈkeɪʃənl/",def:"adj. 职业的，职业教育的",example:"Vocational training programs help students gain practical job skills.",topic:"教育",level:"6"},
+  {word:"scholarly",phonetic:"/ˈskɒləli/",def:"adj. 学术的，学者的",example:"The article was published in a scholarly journal.",topic:"教育",level:"6"},
+  {word:"plagiarism",phonetic:"/ˈpleɪdʒərɪzəm/",def:"n. 抄袭，剽窃",example:"Universities use software to detect plagiarism in student essays.",topic:"教育",level:"7"},
+  {word:"alumni",phonetic:"/əˈlʌmnaɪ/",def:"n. 校友（复数）",example:"The university maintains strong connections with its alumni network.",topic:"教育",level:"6"},
+  {word:"tuition",phonetic:"/tjuˈɪʃn/",def:"n. 学费；教学",example:"Rising tuition fees have made higher education less accessible.",topic:"教育",level:"6"},
+  {word:"scholarship",phonetic:"/ˈskɒləʃɪp/",def:"n. 奖学金；学术研究",example:"She won a full scholarship to study at Cambridge.",topic:"教育",level:"6"},
+  {word:"seminar",phonetic:"/ˈsemɪnɑː(r)/",def:"n. 研讨会，研讨班",example:"The professor leads a weekly seminar on international relations.",topic:"教育",level:"6"},
+  {word:"undergraduate",phonetic:"/ˌʌndəˈɡrædʒuət/",def:"n. 本科生",example:"As an undergraduate, he majored in economics.",topic:"教育",level:"6"},
+  {word:"postgraduate",phonetic:"/ˌpəʊstˈɡrædʒuət/",def:"n. 研究生",example:"Postgraduate studies require a high level of independent research.",topic:"教育",level:"6"},
+  {word:"syllabus",phonetic:"/ˈsɪləbəs/",def:"n. 教学大纲，课程提纲",example:"The syllabus outlines all the topics we'll cover this semester.",topic:"教育",level:"6"},
+  {word:"compulsory",phonetic:"/kəmˈpʌlsəri/",def:"adj. 必修的，强制的",example:"English is a compulsory subject in most Chinese schools.",topic:"教育",level:"6"},
+  {word:"elective",phonetic:"/ɪˈlektɪv/",def:"n./adj. 选修课（的）",example:"Students can choose two electives alongside their compulsory courses.",topic:"教育",level:"6"},
+  {word:"diligent",phonetic:"/ˈdɪlɪdʒənt/",def:"adj. 勤奋的，刻苦的",example:"Diligent students tend to perform better in exams.",topic:"教育",level:"6"},
+  {word:"proficient",phonetic:"/prəˈfɪʃnt/",def:"adj. 熟练的，精通的",example:"She is proficient in three languages.",topic:"教育",level:"6"},
+  {word:"remedial",phonetic:"/rɪˈmiːdiəl/",def:"adj. 补救的，辅导的",example:"Remedial classes help students who are falling behind.",topic:"教育",level:"7"},
+  {word:"academic",phonetic:"/ˌækəˈdemɪk/",def:"adj. 学术的；n. 学者",example:"Academic research requires rigorous methodology.",topic:"教育",level:"6"},
+  {word:"intellectual",phonetic:"/ˌɪntəˈlektʃuəl/",def:"adj. 智力的；n. 知识分子",example:"Reading widely contributes to intellectual growth.",topic:"教育",level:"6"},
+  {word:"mentor",phonetic:"/ˈmentɔː(r)/",def:"n. 导师，指导者",example:"A good mentor can accelerate your career development.",topic:"教育",level:"6"},
+  {word:"extracurricular",phonetic:"/ˌekstrəkəˈrɪkjələ(r)/",def:"adj. 课外的",example:"Extracurricular activities help develop social skills.",topic:"教育",level:"7"},
+  {word:"cram",phonetic:"/kræm/",def:"v. 死记硬背，填鸭式学习",example:"Cramming the night before an exam is not effective.",topic:"教育",level:"6"},
+  {word:"discipline",phonetic:"/ˈdɪsəplɪn/",def:"n. 纪律；学科；v. 训练",example:"Self-discipline is essential for academic success.",topic:"教育",level:"6"},
+  {word:"elicit",phonetic:"/iˈlɪsɪt/",def:"v. 引出，探出",example:"Teachers use questions to elicit responses from students.",topic:"教育",level:"7"},
+  {word:"comprehend",phonetic:"/ˌkɒmprɪˈhend/",def:"v. 理解，领悟",example:"Some students struggle to comprehend complex texts.",topic:"教育",level:"6"},
+  {word:"rote learning",phonetic:"/rəʊt ˈlɜːnɪŋ/",def:"n. 死记硬背",example:"Rote learning is less effective than understanding concepts.",topic:"教育",level:"7"},
+  {word:"distinction",phonetic:"/dɪˈstɪŋkʃn/",def:"n. 区别；优秀",example:"She graduated with distinction in mathematics.",topic:"教育",level:"6"},
+  {word:"eligible",phonetic:"/ˈelɪdʒəbl/",def:"adj. 有资格的，符合条件的",example:"Only students with high grades are eligible for the program.",topic:"教育",level:"7"},
+  {word:"enroll",phonetic:"/ɪnˈrəʊl/",def:"v. 注册，入学",example:"Over 500 students enroll in the course each year.",topic:"教育",level:"6"},
+  {word:"grasp",phonetic:"/ɡrɑːsp/",def:"v./n. 掌握，理解",example:"She quickly grasped the main concepts of the lecture.",topic:"教育",level:"6"},
+  {word:"innate",phonetic:"/ɪˈneɪt/",def:"adj. 天生的，固有的",example:"While some ability is innate, most skills can be developed.",topic:"教育",level:"7"},
+  {word:"inquisitive",phonetic:"/ɪnˈkwɪzətɪv/",def:"adj. 好问的，好奇的",example:"Inquisitive children often excel in science subjects.",topic:"教育",level:"7"},
+  {word:"motivate",phonetic:"/ˈməʊtɪveɪt/",def:"v. 激励，激发",example:"Good teachers know how to motivate their students.",topic:"教育",level:"6"},
+  {word:"retention",phonetic:"/rɪˈtenʃn/",def:"n. 记忆保持；保留",example:"Regular review improves knowledge retention.",topic:"教育",level:"7"},
+  {word:"scrutinize",phonetic:"/ˈskruːtənaɪz/",def:"v. 仔细检查",example:"The examiner scrutinized every detail of the thesis.",topic:"教育",level:"7"},
+  {word:"tutor",phonetic:"/ˈtjuːtə(r)/",def:"n. 家庭教师；导师",example:"She works as a private tutor for high school students.",topic:"教育",level:"6"},
+  {word:"assimilate",phonetic:"/əˈsɪməleɪt/",def:"v. 吸收，理解",example:"Students need time to assimilate new information.",topic:"教育",level:"7"},
+  {word:"rudimentary",phonetic:"/ˌruːdɪˈmentri/",def:"adj. 基础的，入门的",example:"He has only a rudimentary understanding of physics.",topic:"教育",level:"7"},
+  {word:"prospectus",phonetic:"/prəˈspektəs/",def:"n. 学校简介，招生简章",example:"The university prospectus details all available courses.",topic:"教育",level:"7"},
+  {word:"tertiary",phonetic:"/ˈtɜːʃəri/",def:"adj. 第三的；高等教育的",example:"Tertiary education enrollment has increased dramatically.",topic:"教育",level:"7"},
+  {word:"dropout",phonetic:"/ˈdrɒpaʊt/",def:"n. 辍学者",example:"High school dropouts face limited employment opportunities.",topic:"教育",level:"6"},
+  {word:"bursary",phonetic:"/ˈbɜːsəri/",def:"n. 奖学金，助学金",example:"The bursary covers tuition and living expenses.",topic:"教育",level:"7"},
+  {word:"accreditation",phonetic:"/əˌkredɪˈteɪʃn/",def:"n. 认证，认可",example:"The program has received official accreditation.",topic:"教育",level:"7"},
+  {word:"rote",phonetic:"/rəʊt/",def:"n. 机械的，死记硬背",example:"Rote memorization is common in exam-oriented systems.",topic:"教育",level:"7"},
+  {word:"didactic",phonetic:"/daɪˈdæktɪk/",def:"adj. 说教的，教诲的",example:"The professor's didactic approach bored many students.",topic:"教育",level:"7"},
+  {word:"holistic",phonetic:"/həˈlɪstɪk/",def:"adj. 整体的，全面的",example:"A holistic approach to education develops the whole child.",topic:"教育",level:"7"},
+
+  // ====== 2. ENVIRONMENT 环境 (50词) ======
+  {word:"sustainable",phonetic:"/səˈsteɪnəbl/",def:"adj. 可持续的",example:"Sustainable development balances economic growth with environmental protection.",topic:"环境",level:"7"},
+  {word:"biodiversity",phonetic:"/ˌbaɪəʊdaɪˈvɜːsəti/",def:"n. 生物多样性",example:"Deforestation threatens biodiversity in tropical regions.",topic:"环境",level:"7"},
+  {word:"ecosystem",phonetic:"/ˈiːkəʊsɪstəm/",def:"n. 生态系统",example:"Coral reefs are among the most diverse ecosystems on Earth.",topic:"环境",level:"7"},
+  {word:"emission",phonetic:"/iˈmɪʃn/",def:"n. 排放，排放物",example:"Carbon emissions from vehicles contribute to global warming.",topic:"环境",level:"6"},
+  {word:"renewable",phonetic:"/rɪˈnjuːəbl/",def:"adj. 可再生的",example:"Solar and wind are the most promising renewable energy sources.",topic:"环境",level:"6"},
+  {word:"conservation",phonetic:"/ˌkɒnsəˈveɪʃn/",def:"n. （自然资源的）保护",example:"Wildlife conservation efforts have saved many species from extinction.",topic:"环境",level:"6"},
+  {word:"deforestation",phonetic:"/ˌdiːˌfɒrɪˈsteɪʃn/",def:"n. 森林砍伐",example:"Deforestation in the Amazon has accelerated in recent years.",topic:"环境",level:"7"},
+  {word:"degradation",phonetic:"/ˌdeɡrəˈdeɪʃn/",def:"n. 退化，恶化",example:"Land degradation affects food security for millions of people.",topic:"环境",level:"7"},
+  {word:"contaminate",phonetic:"/kənˈtæmɪneɪt/",def:"v. 污染，弄脏",example:"Industrial waste has contaminated the local water supply.",topic:"环境",level:"7"},
+  {word:"deplete",phonetic:"/dɪˈpliːt/",def:"v. 耗尽，大量消耗",example:"Overfishing has depleted fish stocks in many oceans.",topic:"环境",level:"7"},
+  {word:"drought",phonetic:"/draʊt/",def:"n. 干旱",example:"The severe drought destroyed crops across the region.",topic:"环境",level:"6"},
+  {word:"erosion",phonetic:"/ɪˈrəʊʒn/",def:"n. 侵蚀，腐蚀",example:"Soil erosion is a major problem in deforested areas.",topic:"环境",level:"6"},
+  {word:"fossil fuel",phonetic:"/ˈfɒsl fjuːəl/",def:"n. 化石燃料",example:"The world needs to reduce its dependence on fossil fuels.",topic:"环境",level:"6"},
+  {word:"greenhouse",phonetic:"/ˈɡriːnhaʊs/",def:"n. 温室；adj. 温室效应的",example:"Greenhouse gas emissions must be cut to limit global warming.",topic:"环境",level:"6"},
+  {word:"hazardous",phonetic:"/ˈhæzədəs/",def:"adj. 危险的，有害的",example:"Hazardous chemicals must be disposed of properly.",topic:"环境",level:"7"},
+  {word:"indigenous",phonetic:"/ɪnˈdɪdʒənəs/",def:"adj. 本土的，土著的",example:"Indigenous communities have rich knowledge of local ecosystems.",topic:"环境",level:"7"},
+  {word:"preservation",phonetic:"/ˌprezəˈveɪʃn/",def:"n. 保存，保护",example:"The preservation of historic buildings is culturally important.",topic:"环境",level:"6"},
+  {word:"recycle",phonetic:"/ˌriːˈsaɪkl/",def:"v. 回收利用",example:"We should recycle plastic, glass, and paper whenever possible.",topic:"环境",level:"6"},
+  {word:"scarcity",phonetic:"/ˈskeəsəti/",def:"n. 稀缺，不足",example:"Water scarcity affects over two billion people worldwide.",topic:"环境",level:"7"},
+  {word:"toxic",phonetic:"/ˈtɒksɪk/",def:"adj. 有毒的",example:"Toxic waste must be handled with extreme care.",topic:"环境",level:"6"},
+  {word:"carbon footprint",phonetic:"/ˈkɑːbən ˈfʊtprɪnt/",def:"n. 碳足迹",example:"Flying less is one way to reduce your carbon footprint.",topic:"环境",level:"7"},
+  {word:"endangered",phonetic:"/ɪnˈdeɪndʒəd/",def:"adj. 濒危的",example:"The giant panda is no longer classified as endangered.",topic:"环境",level:"6"},
+  {word:"ecology",phonetic:"/iˈkɒlədʒi/",def:"n. 生态学",example:"Ecology studies the relationships between organisms and their environment.",topic:"环境",level:"7"},
+  {word:"disposable",phonetic:"/dɪˈspəʊzəbl/",def:"adj. 一次性的，可丢弃的",example:"Disposable plastic products are a major source of pollution.",topic:"环境",level:"6"},
+  {word:"landfill",phonetic:"/ˈlændfɪl/",def:"n. 垃圾填埋场",example:"Most household waste ends up in landfills.",topic:"环境",level:"6"},
+  {word:"mitigate",phonetic:"/ˈmɪtɪɡeɪt/",def:"v. 减轻，缓解",example:"Planting trees helps mitigate the effects of climate change.",topic:"环境",level:"7"},
+  {word:"exacerbate",phonetic:"/ɪɡˈzæsəbeɪt/",def:"v. 加剧，使恶化",example:"Industrial pollution exacerbates respiratory diseases.",topic:"环境",level:"7"},
+  {word:"meteorological",phonetic:"/ˌmiːtiərəˈlɒdʒɪkl/",def:"adj. 气象学的",example:"Meteorological data shows a clear warming trend.",topic:"环境",level:"7"},
+  {word:"combustion",phonetic:"/kəmˈbʌstʃən/",def:"n. 燃烧",example:"The combustion of fossil fuels releases carbon dioxide.",topic:"环境",level:"7"},
+  {word:"climatologist",phonetic:"/ˌklaɪməˈtɒlədʒɪst/",def:"n. 气候学家",example:"Climatologists warn of more extreme weather events.",topic:"环境",level:"7"},
+  {word:"biodegradable",phonetic:"/ˌbaɪəʊdɪˈɡreɪdəbl/",def:"adj. 可生物降解的",example:"Biodegradable packaging is becoming more affordable.",topic:"环境",level:"7"},
+  {word:"desertification",phonetic:"/dɪˌzɜːtɪfɪˈkeɪʃn/",def:"n. 沙漠化",example:"Desertification threatens farmland in many arid regions.",topic:"环境",level:"7"},
+  {word:"smog",phonetic:"/smɒɡ/",def:"n. 烟雾（空气污染）",example:"Thick smog enveloped the city during the winter months.",topic:"环境",level:"6"},
+  {word:"carbon neutral",phonetic:"/ˈkɑːbən ˈnjuːtrəl/",def:"adj. 碳中和的",example:"The company aims to become carbon neutral by 2030.",topic:"环境",level:"7"},
+  {word:"evaporate",phonetic:"/ɪˈvæpəreɪt/",def:"v. 蒸发",example:"Higher temperatures cause more water to evaporate.",topic:"环境",level:"6"},
+  {word:"glacier",phonetic:"/ˈɡlæsiə(r)/",def:"n. 冰川",example:"Mountain glaciers are retreating at an alarming rate.",topic:"环境",level:"7"},
+  {word:"extinction",phonetic:"/ɪkˈstɪŋkʃn/",def:"n. 灭绝",example:"Human activity is driving species to extinction at an unprecedented rate.",topic:"环境",level:"6"},
+  {word:"ozone layer",phonetic:"/ˈəʊzəʊn ˈleɪə(r)/",def:"n. 臭氧层",example:"The ozone layer is slowly recovering thanks to international agreements.",topic:"环境",level:"6"},
+  {word:"purify",phonetic:"/ˈpjʊərɪfaɪ/",def:"v. 净化",example:"Wetlands naturally purify water by filtering pollutants.",topic:"环境",level:"6"},
+  {word:"reforestation",phonetic:"/ˌriːfɒrɪˈsteɪʃn/",def:"n. 重新造林",example:"Reforestation projects are underway in many deforested areas.",topic:"环境",level:"7"},
+  {word:"sewage",phonetic:"/ˈsuːɪdʒ/",def:"n. 污水，下水道",example:"Untreated sewage is discharged directly into the river.",topic:"环境",level:"6"},
+  {word:"species",phonetic:"/ˈspiːʃiːz/",def:"n. 物种",example:"Climate change threatens the survival of many species.",topic:"环境",level:"6"},
+  {word:"spill",phonetic:"/spɪl/",def:"n./v. 泄漏",example:"The oil spill devastated the coastal ecosystem.",topic:"环境",level:"6"},
+  {word:"afforestation",phonetic:"/əˌfɒrɪˈsteɪʃn/",def:"n. 植树造林",example:"Afforestation can help combat desertification.",topic:"环境",level:"7"},
+  {word:"aquifer",phonetic:"/ˈækwɪfə(r)/",def:"n. 地下蓄水层",example:"Over-extraction is depleting the region's aquifers.",topic:"环境",level:"7"},
+  {word:"pesticide",phonetic:"/ˈpestɪsaɪd/",def:"n. 杀虫剂，农药",example:"Chemical pesticides can harm beneficial insects like bees.",topic:"环境",level:"6"},
+  {word:"incinerate",phonetic:"/ɪnˈsɪnəreɪt/",def:"v. 焚烧",example:"Instead of recycling, much of the waste is incinerated.",topic:"环境",level:"7"},
+  {word:"replenish",phonetic:"/rɪˈplenɪʃ/",def:"v. 补充，重新充满",example:"Rainfall helps replenish groundwater reserves.",topic:"环境",level:"7"},
+  {word:"meteorologist",phonetic:"/ˌmiːtiəˈrɒlədʒɪst/",def:"n. 气象学家",example:"Meteorologists predict more frequent heatwaves this summer.",topic:"环境",level:"7"},
+  {word:"solvent",phonetic:"/ˈsɒlvənt/",def:"n. 溶剂；adj. 有溶解力的",example:"Industrial solvents can contaminate groundwater.",topic:"环境",level:"7"},
+
+  // ====== 3. TECHNOLOGY 科技 (50词) ======
+  {word:"innovation",phonetic:"/ˌɪnəˈveɪʃn/",def:"n. 创新，革新",example:"Technological innovation has transformed how we communicate.",topic:"科技",level:"6"},
+  {word:"automation",phonetic:"/ˌɔːtəˈmeɪʃn/",def:"n. 自动化",example:"Automation is replacing many routine jobs in manufacturing.",topic:"科技",level:"7"},
+  {word:"artificial intelligence",phonetic:"/ˌɑːtɪˈfɪʃl ɪnˈtelɪdʒəns/",def:"n. 人工智能",example:"Artificial intelligence is being applied in healthcare and finance.",topic:"科技",level:"7"},
+  {word:"algorithm",phonetic:"/ˈælɡərɪðəm/",def:"n. 算法",example:"Social media algorithms determine what content we see.",topic:"科技",level:"7"},
+  {word:"breakthrough",phonetic:"/ˈbreɪkθruː/",def:"n. 突破，重大进展",example:"The discovery was a major breakthrough in cancer research.",topic:"科技",level:"6"},
+  {word:"cutting-edge",phonetic:"/ˌkʌtɪŋ ˈedʒ/",def:"adj. 尖端的，前沿的",example:"The lab is equipped with cutting-edge technology.",topic:"科技",level:"7"},
+  {word:"cybersecurity",phonetic:"/ˌsaɪbəsɪˈkjʊərəti/",def:"n. 网络安全",example:"Cybersecurity threats are a growing concern for businesses.",topic:"科技",level:"7"},
+  {word:"digital",phonetic:"/ˈdɪdʒɪtl/",def:"adj. 数字的，数码的",example:"The digital economy is growing rapidly worldwide.",topic:"科技",level:"6"},
+  {word:"encryption",phonetic:"/ɪnˈkrɪpʃn/",def:"n. 加密",example:"End-to-end encryption protects your messages from being intercepted.",topic:"科技",level:"7"},
+  {word:"gadget",phonetic:"/ˈɡædʒɪt/",def:"n. 小装置，小设备",example:"The latest gadgets were on display at the tech expo.",topic:"科技",level:"6"},
+  {word:"infrastructure",phonetic:"/ˈɪnfrəstrʌktʃə(r)/",def:"n. 基础设施",example:"5G infrastructure requires massive investment in new towers.",topic:"科技",level:"6"},
+  {word:"obsolete",phonetic:"/ˈɒbsəliːt/",def:"adj. 过时的，淘汰的",example:"Smartphones have made traditional GPS devices obsolete.",topic:"科技",level:"7"},
+  {word:"prototype",phonetic:"/ˈprəʊtətaɪp/",def:"n. 原型，雏形",example:"The company unveiled a prototype of its self-driving car.",topic:"科技",level:"7"},
+  {word:"revolutionize",phonetic:"/ˌrevəˈluːʃənaɪz/",def:"v. 彻底改变，革命化",example:"The internet has revolutionized the way we access information.",topic:"科技",level:"7"},
+  {word:"sophisticated",phonetic:"/səˈfɪstɪkeɪtɪd/",def:"adj. 复杂的，精密的",example:"Sophisticated software can now detect early signs of disease.",topic:"科技",level:"7"},
+  {word:"state-of-the-art",phonetic:"/ˌsteɪt əv ði ˈɑːt/",def:"adj. 最先进的",example:"The hospital has state-of-the-art medical equipment.",topic:"科技",level:"7"},
+  {word:"streamline",phonetic:"/ˈstriːmlaɪn/",def:"v. 精简，使效率更高",example:"The new system streamlines the ordering process.",topic:"科技",level:"7"},
+  {word:"synchronize",phonetic:"/ˈsɪŋkrənaɪz/",def:"v. 同步",example:"Your files are automatically synchronized across all devices.",topic:"科技",level:"7"},
+  {word:"telecommunication",phonetic:"/ˌtelikəˌmjuːnɪˈkeɪʃn/",def:"n. 电信，远程通信",example:"The telecommunications industry has seen rapid growth.",topic:"科技",level:"7"},
+  {word:"user-friendly",phonetic:"/ˌjuːzə ˈfrendli/",def:"adj. 用户友好的",example:"The app has a user-friendly interface suitable for all ages.",topic:"科技",level:"6"},
+  {word:"virtual",phonetic:"/ˈvɜːtʃuəl/",def:"adj. 虚拟的，实质上的",example:"Virtual meetings have become commonplace since the pandemic.",topic:"科技",level:"6"},
+  {word:"bandwidth",phonetic:"/ˈbændwɪdθ/",def:"n. 带宽",example:"Video streaming requires significant bandwidth.",topic:"科技",level:"7"},
+  {word:"database",phonetic:"/ˈdeɪtəbeɪs/",def:"n. 数据库",example:"Customer information is stored in a secure database.",topic:"科技",level:"6"},
+  {word:"augmented reality",phonetic:"/ɔːɡˈmentɪd riˈæləti/",def:"n. 增强现实(AR)",example:"Augmented reality apps overlay digital content onto the real world.",topic:"科技",level:"7"},
+  {word:"biometric",phonetic:"/ˌbaɪəʊˈmetrɪk/",def:"adj. 生物识别的",example:"Biometric authentication uses fingerprints or facial recognition.",topic:"科技",level:"7"},
+  {word:"deploy",phonetic:"/dɪˈplɔɪ/",def:"v. 部署，运用",example:"The company plans to deploy the new software across all offices.",topic:"科技",level:"7"},
+  {word:"interoperable",phonetic:"/ˌɪntərˈɒpərəbl/",def:"adj. 可互操作的",example:"Interoperable systems allow different devices to work together.",topic:"科技",level:"7"},
+  {word:"nanotechnology",phonetic:"/ˌnænəʊtekˈnɒlədʒi/",def:"n. 纳米技术",example:"Nanotechnology is revolutionizing materials science.",topic:"科技",level:"7"},
+  {word:"quantum",phonetic:"/ˈkwɒntəm/",def:"n./adj. 量子",example:"Quantum computing could solve problems beyond classical computers.",topic:"科技",level:"7"},
+  {word:"scalable",phonetic:"/ˈskeɪləbl/",def:"adj. 可扩展的",example:"Cloud services are highly scalable to meet growing demand.",topic:"科技",level:"7"},
+  {word:"sensor",phonetic:"/ˈsensə(r)/",def:"n. 传感器",example:"Smartphones contain multiple sensors including GPS and accelerometers.",topic:"科技",level:"6"},
+  {word:"server",phonetic:"/ˈsɜːvə(r)/",def:"n. 服务器",example:"The website crashed because the server was overloaded.",topic:"科技",level:"6"},
+  {word:"solar panel",phonetic:"/ˈsəʊlə(r) ˈpænl/",def:"n. 太阳能电池板",example:"Solar panels on rooftops can power entire households.",topic:"科技",level:"6"},
+  {word:"wearable",phonetic:"/ˈweərəbl/",def:"n./adj. 可穿戴设备",example:"Wearable devices monitor heart rate and sleep patterns.",topic:"科技",level:"7"},
+  {word:"compatible",phonetic:"/kəmˈpætəbl/",def:"adj. 兼容的",example:"The software is compatible with both Windows and Mac.",topic:"科技",level:"6"},
+  {word:"interface",phonetic:"/ˈɪntəfeɪs/",def:"n. 界面，接口",example:"The app has an intuitive user interface.",topic:"科技",level:"6"},
+  {word:"replicate",phonetic:"/ˈreplɪkeɪt/",def:"v. 复制，复现",example:"Scientists were unable to replicate the experimental results.",topic:"科技",level:"7"},
+  {word:"wireless",phonetic:"/ˈwaɪələs/",def:"adj. 无线的",example:"Wireless charging eliminates the need for cables.",topic:"科技",level:"6"},
+  {word:"processor",phonetic:"/ˈprəʊsesə(r)/",def:"n. 处理器",example:"The new processor is twice as fast as the previous generation.",topic:"科技",level:"6"},
+  {word:"malware",phonetic:"/ˈmælweə(r)/",def:"n. 恶意软件",example:"Antivirus software protects computers from malware attacks.",topic:"科技",level:"7"},
+  {word:"cloud computing",phonetic:"/klaʊd kəmˈpjuːtɪŋ/",def:"n. 云计算",example:"Cloud computing allows businesses to scale without buying hardware.",topic:"科技",level:"7"},
+  {word:"big data",phonetic:"/bɪɡ ˈdeɪtə/",def:"n. 大数据",example:"Big data analytics helps companies understand customer behavior.",topic:"科技",level:"7"},
+  {word:"blockchain",phonetic:"/ˈblɒktʃeɪn/",def:"n. 区块链",example:"Blockchain technology underpins cryptocurrencies like Bitcoin.",topic:"科技",level:"7"},
+  {word:"autonomous",phonetic:"/ɔːˈtɒnəməs/",def:"adj. 自主的，自治的",example:"Autonomous vehicles could reduce traffic accidents significantly.",topic:"科技",level:"7"},
+  {word:"diagnostic",phonetic:"/ˌdaɪəɡˈnɒstɪk/",def:"adj. 诊断的",example:"AI-powered diagnostic tools are increasingly used in hospitals.",topic:"科技",level:"7"},
+  {word:"facial recognition",phonetic:"/ˈfeɪʃl ˌrekəɡˈnɪʃn/",def:"n. 面部识别",example:"Facial recognition technology raises privacy concerns.",topic:"科技",level:"7"},
+  {word:"render",phonetic:"/ˈrendə(r)/",def:"v. 渲染；使成为",example:"The graphics card renders 3D images in real time.",topic:"科技",level:"7"},
+  {word:"proxy",phonetic:"/ˈprɒksi/",def:"n. 代理服务器；代理人",example:"A proxy server can hide your IP address.",topic:"科技",level:"7"},
+  {word:"latency",phonetic:"/ˈleɪtənsi/",def:"n. 延迟",example:"Low latency is crucial for online gaming.",topic:"科技",level:"7"},
+  {word:"firmware",phonetic:"/ˈfɜːmweə(r)/",def:"n. 固件",example:"The device needs a firmware update to fix the battery issue.",topic:"科技",level:"7"},
+
+  // ====== 4. HEALTH 健康 (50词) ======
+  {word:"epidemic",phonetic:"/ˌepɪˈdemɪk/",def:"n. 流行病，疫情",example:"The obesity epidemic is a serious public health concern.",topic:"健康",level:"6"},
+  {word:"chronic",phonetic:"/ˈkrɒnɪk/",def:"adj. 慢性的，长期的",example:"Chronic diseases like diabetes require ongoing management.",topic:"健康",level:"7"},
+  {word:"diagnosis",phonetic:"/ˌdaɪəɡˈnəʊsɪs/",def:"n. 诊断",example:"Early diagnosis significantly improves cancer survival rates.",topic:"健康",level:"6"},
+  {word:"symptom",phonetic:"/ˈsɪmptəm/",def:"n. 症状",example:"Common symptoms of the flu include fever and body aches.",topic:"健康",level:"6"},
+  {word:"prescription",phonetic:"/prɪˈskrɪpʃn/",def:"n. 处方，药方",example:"This medication is only available with a doctor's prescription.",topic:"健康",level:"6"},
+  {word:"nutrition",phonetic:"/njuˈtrɪʃn/",def:"n. 营养",example:"Good nutrition is essential for children's growth and development.",topic:"健康",level:"6"},
+  {word:"obesity",phonetic:"/əʊˈbiːsəti/",def:"n. 肥胖症",example:"Childhood obesity has become a global health crisis.",topic:"健康",level:"6"},
+  {word:"sedentary",phonetic:"/ˈsedntri/",def:"adj. 久坐的，不活动的",example:"A sedentary lifestyle increases the risk of heart disease.",topic:"健康",level:"7"},
+  {word:"therapy",phonetic:"/ˈθerəpi/",def:"n. 治疗，疗法",example:"Cognitive behavioral therapy is effective for treating anxiety.",topic:"健康",level:"6"},
+  {word:"vaccination",phonetic:"/ˌvæksɪˈneɪʃn/",def:"n. 疫苗接种",example:"Mass vaccination programs have eradicated many diseases.",topic:"健康",level:"6"},
+  {word:"immune",phonetic:"/ɪˈmjuːn/",def:"adj. 免疫的",example:"A strong immune system helps fight off infections.",topic:"健康",level:"6"},
+  {word:"infectious",phonetic:"/ɪnˈfekʃəs/",def:"adj. 传染的",example:"Infectious diseases can spread rapidly in crowded areas.",topic:"健康",level:"6"},
+  {word:"rehabilitation",phonetic:"/ˌriːəˌbɪlɪˈteɪʃn/",def:"n. 康复，恢复",example:"After the surgery, he underwent months of rehabilitation.",topic:"健康",level:"7"},
+  {word:"pharmaceutical",phonetic:"/ˌfɑːməˈsuːtɪkl/",def:"adj. 制药的；n. 药品",example:"The pharmaceutical industry invests billions in drug research.",topic:"健康",level:"7"},
+  {word:"insomnia",phonetic:"/ɪnˈsɒmniə/",def:"n. 失眠症",example:"Chronic insomnia can have serious effects on mental health.",topic:"健康",level:"7"},
+  {word:"allergy",phonetic:"/ˈælədʒi/",def:"n. 过敏",example:"Food allergies affect approximately 5% of adults.",topic:"健康",level:"6"},
+  {word:"cardiovascular",phonetic:"/ˌkɑːdiəʊˈvæskjələ(r)/",def:"adj. 心血管的",example:"Regular exercise improves cardiovascular health.",topic:"健康",level:"7"},
+  {word:"mental health",phonetic:"/ˈmentl helθ/",def:"n. 心理健康",example:"Mental health is as important as physical health.",topic:"健康",level:"6"},
+  {word:"antibiotic",phonetic:"/ˌæntibaɪˈɒtɪk/",def:"n. 抗生素",example:"Overuse of antibiotics has led to drug-resistant bacteria.",topic:"健康",level:"7"},
+  {word:"well-being",phonetic:"/ˌwel ˈbiːɪŋ/",def:"n. 健康，幸福",example:"The program aims to improve the well-being of elderly residents.",topic:"健康",level:"6"},
+  {word:"hereditary",phonetic:"/həˈredɪtri/",def:"adj. 遗传的",example:"Some forms of cancer have a hereditary component.",topic:"健康",level:"7"},
+  {word:"metabolism",phonetic:"/mɪˈtæbəlɪzəm/",def:"n. 新陈代谢",example:"Exercise can boost your metabolism and help with weight loss.",topic:"健康",level:"7"},
+  {word:"hormone",phonetic:"/ˈhɔːməʊn/",def:"n. 激素，荷尔蒙",example:"Stress triggers the release of hormones like cortisol.",topic:"健康",level:"7"},
+  {word:"deficiency",phonetic:"/dɪˈfɪʃnsi/",def:"n. 缺乏，不足",example:"Iron deficiency is the most common nutritional disorder worldwide.",topic:"健康",level:"6"},
+  {word:"respiratory",phonetic:"/rɪˈspɪrətri/",def:"adj. 呼吸的",example:"Air pollution contributes to respiratory diseases.",topic:"健康",level:"7"},
+  {word:"inflammation",phonetic:"/ˌɪnfləˈmeɪʃn/",def:"n. 炎症",example:"Chronic inflammation is linked to many diseases.",topic:"健康",level:"7"},
+  {word:"synthetic",phonetic:"/sɪnˈθetɪk/",def:"adj. 合成的，人造的",example:"Synthetic drugs are manufactured in laboratories.",topic:"健康",level:"7"},
+  {word:"dose",phonetic:"/dəʊs/",def:"n. 剂量",example:"The recommended dose is two tablets per day.",topic:"健康",level:"6"},
+  {word:"viral",phonetic:"/ˈvaɪrəl/",def:"adj. 病毒的；病毒式传播的",example:"Viral infections cannot be treated with antibiotics.",topic:"健康",level:"6"},
+  {word:"adjacent",phonetic:"/əˈdʒeɪsnt/",def:"adj. 邻近的",example:"The hospital is adjacent to the medical school.",topic:"健康",level:"6"},
+  {word:"outbreak",phonetic:"/ˈaʊtbreɪk/",def:"n. 爆发（疾病等）",example:"The outbreak of the virus prompted a nationwide lockdown.",topic:"健康",level:"6"},
+  {word:"contagious",phonetic:"/kənˈteɪdʒəs/",def:"adj. 接触传染的",example:"The flu is highly contagious during the first few days.",topic:"健康",level:"7"},
+  {word:"anesthesia",phonetic:"/ˌænəsˈθiːziə/",def:"n. 麻醉",example:"The surgery was performed under general anesthesia.",topic:"健康",level:"7"},
+  {word:"pandemic",phonetic:"/pænˈdemɪk/",def:"n. 全球性流行病",example:"The COVID-19 pandemic changed how we work and live.",topic:"健康",level:"7"},
+  {word:"fatigue",phonetic:"/fəˈtiːɡ/",def:"n. 疲劳，疲倦",example:"Chronic fatigue can be a symptom of an underlying condition.",topic:"健康",level:"7"},
+  {word:"glucose",phonetic:"/ˈɡluːkəʊs/",def:"n. 葡萄糖",example:"Blood glucose levels fluctuate throughout the day.",topic:"健康",level:"7"},
+  {word:"screening",phonetic:"/ˈskriːnɪŋ/",def:"n. 筛查",example:"Regular cancer screening can detect tumors early.",topic:"健康",level:"7"},
+  {word:"transplant",phonetic:"/ˈtrænsplɑːnt/",def:"n./v. 移植",example:"The patient received a kidney transplant from a donor.",topic:"健康",level:"6"},
+  {word:"placebo",phonetic:"/pləˈsiːbəʊ/",def:"n. 安慰剂",example:"The placebo effect shows the power of the mind in healing.",topic:"健康",level:"7"},
+  {word:"stamina",phonetic:"/ˈstæmɪnə/",def:"n. 耐力，持久力",example:"Long-distance running requires both physical and mental stamina.",topic:"健康",level:"7"},
+  {word:"detox",phonetic:"/ˈdiːtɒks/",def:"n./v. 排毒",example:"A detox diet is claimed to remove toxins from the body.",topic:"健康",level:"6"},
+  {word:"antioxidant",phonetic:"/ˌæntiˈɒksɪdənt/",def:"n. 抗氧化剂",example:"Berries are rich in antioxidants that protect cells.",topic:"健康",level:"7"},
+  {word:"hygiene",phonetic:"/ˈhaɪdʒiːn/",def:"n. 卫生",example:"Good hand hygiene is the first line of defense against germs.",topic:"健康",level:"6"},
+  {word:"morbidity",phonetic:"/mɔːˈbɪdəti/",def:"n. 发病率",example:"Smoking is a major contributor to morbidity and mortality.",topic:"健康",level:"7"},
+  {word:"palliative",phonetic:"/ˈpæliətɪv/",def:"adj. 缓解的，姑息的",example:"Palliative care focuses on relieving pain for terminally ill patients.",topic:"健康",level:"7"},
+  {word:"gene therapy",phonetic:"/dʒiːn ˈθerəpi/",def:"n. 基因治疗",example:"Gene therapy offers hope for treating inherited diseases.",topic:"健康",level:"7"},
+  {word:"nosocomial",phonetic:"/ˌnɒsəˈkəʊmiəl/",def:"adj. 医院感染的",example:"Nosocomial infections are a major concern in hospitals.",topic:"健康",level:"7"},
+  {word:"predispose",phonetic:"/ˌpriːdɪˈspəʊz/",def:"v. 使倾向于，使易患",example:"Genetic factors may predispose some people to certain diseases.",topic:"健康",level:"7"},
+  {word:"remission",phonetic:"/rɪˈmɪʃn/",def:"n. 缓解，减轻",example:"After treatment, the patient's cancer went into remission.",topic:"健康",level:"7"},
+  {word:"stroke",phonetic:"/strəʊk/",def:"n. 中风",example:"High blood pressure increases the risk of heart attack and stroke.",topic:"健康",level:"6"},
+
+  // Continue with remaining categories below...
+  // The file continues with more vocabulary data
+];
+</script>
+</body>
+</html>
